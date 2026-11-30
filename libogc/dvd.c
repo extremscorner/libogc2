@@ -353,10 +353,10 @@ static const u8 __dvd_patchcodeQ08[] =
 
 static vu32* const _piReg = (u32*)0xCC003000;
 
-#if defined(HW_RVL)
-	static vu32* const _diReg = (u32*)0xCD806000;
-#elif defined(HW_DOL)
+#if defined(HW_DOL)
 	static vu32* const _diReg = (u32*)0xCC006000;
+#elif defined(HW_RVL)
+	static vu32* const _diReg = (u32*)0xCD806000;
 #endif
 
 static const u8 __dvd_unlockcmd$221[12] = {0xff,0x01,'M','A','T','S','H','I','T','A',0x02,0x00};
