@@ -505,7 +505,7 @@ static u32 __read_rom(void *buf,u32 len,u32 offset)
 	u32 ret;
 	u32 loff;
 
-	if(EXI_Lock(EXI_CHANNEL_0,EXI_DEVICE_1,NULL)==0) return 0;
+	if(EXI_LockEx(EXI_CHANNEL_0,EXI_DEVICE_1)==0) return 0;
 	if(EXI_Select(EXI_CHANNEL_0,EXI_DEVICE_1,EXI_SPEED32MHZ)==0) {
 		EXI_Unlock(EXI_CHANNEL_0);
 		return 0;
@@ -527,7 +527,7 @@ static u32 __getrtc(u32 *rtc)
 	u32 ret;
 	u32 cmd;
 
-	if(EXI_Lock(EXI_CHANNEL_0,EXI_DEVICE_1,NULL)==0) return 0;
+	if(EXI_LockEx(EXI_CHANNEL_0,EXI_DEVICE_1)==0) return 0;
 	if(EXI_Select(EXI_CHANNEL_0,EXI_DEVICE_1,EXI_SPEED8MHZ)==0) {
 		EXI_Unlock(EXI_CHANNEL_0);
 		return 0;
@@ -904,7 +904,7 @@ u32 __SYS_SetRTC(u32 rtc)
 {
 	u32 cmd,ret;
 
-	if(EXI_Lock(EXI_CHANNEL_0,EXI_DEVICE_1,NULL)==0) return 0;
+	if(EXI_LockEx(EXI_CHANNEL_0,EXI_DEVICE_1)==0) return 0;
 	if(EXI_Select(EXI_CHANNEL_0,EXI_DEVICE_1,EXI_SPEED8MHZ)==0) {
 		EXI_Unlock(EXI_CHANNEL_0);
 		return 0;
