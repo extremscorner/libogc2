@@ -261,6 +261,14 @@ void *__attribute__((weak)) mem##n##_realloc(void *oldmem, size_t bytes) \
 		return NULL; \
 } \
  \
+void *__attribute__((weak)) mem##n##_reallocf(void *oldmem, size_t bytes) \
+{ \
+	if (mem##n##_mspace) \
+		return mspace_reallocf(mem##n##_mspace, oldmem, bytes); \
+	else \
+		return NULL; \
+} \
+ \
 void *__attribute__((weak)) mem##n##_realloc_in_place(void *oldmem, size_t bytes) \
 { \
 	if (mem##n##_mspace) \

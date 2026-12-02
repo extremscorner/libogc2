@@ -137,6 +137,11 @@ void  cfree(void*);
 void* dlrealloc(void*, size_t);
 
 /*
+  reallocf(void* p, size_t n);
+*/
+void* reallocf(void*, size_t);
+
+/*
   realloc_in_place(void* p, size_t n)
   Resizes the space allocated for p to size n, only if this can be
   done without moving p (i.e., only if there is adjacent space
@@ -584,6 +589,7 @@ void* mspace_malloc(mspace msp, size_t bytes);
 void mspace_free(mspace msp, void* mem);
 void* mspace_calloc(mspace msp, size_t n_elements, size_t elem_size);
 void* mspace_realloc(mspace msp, void* mem, size_t newsize);
+void* mspace_reallocf(mspace msp, void* mem, size_t newsize);
 void* mspace_realloc_in_place(mspace msp, void* mem, size_t newsize);
 void* mspace_reallocarray(mspace msp, void* mem, size_t n_elements,
                           size_t elem_size);

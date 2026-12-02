@@ -144,7 +144,7 @@ OGCOBJ		:=	\
 			sdgecko.o gcsd.o argv.o network_wii.o wiisd.o conf.o usbstorage.o \
 			texconv.o wiilaunch.o mic.o system_report.o mmce.o n64.o threads_supp.o \
 			aligned_alloc.o malloc_wii.o malloc.o mallocr.o reallocarr.o reallocarray.o \
-			strdup.o strndup.o
+			reallocf.o strdup.o strndup.o
 
 #---------------------------------------------------------------------------------
 MODOBJ		:=	freqtab.o mixer.o modplay.o semitonetab.o gcmodplay.o
