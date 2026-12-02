@@ -2,7 +2,7 @@
 
 ios.c -- IOS control
 
-Copyright (C) 2008 - 2025
+Copyright (C) 2008 - 2026
 Michael Wiedenbauer (shagkur)
 Dave Murphy (WinterMute)
 Hector Martin (marcan)
@@ -146,7 +146,7 @@ s32 IOS_GetPreferredVersion(void)
 		return res;
 	}
 	
-	u32 *tmdbuffer = memalign(32, MAX_SIGNED_TMD_SIZE);
+	u32 *tmdbuffer = aligned_alloc(32, MAX_SIGNED_TMD_SIZE);
 
 	if(!tmdbuffer)
 	{

@@ -2,7 +2,7 @@
 
 wiilaunch.c -- Wii NAND title launching and argument passing
 
-Copyright (C) 2008 - 2025
+Copyright (C) 2008 - 2026
 Hector Martin (marcan)
 Michael Wiedenbauer (shagkur)
 Dave Murphy (WinterMute)
@@ -385,7 +385,7 @@ s32 WII_OpenURL(const char *url)
 	if(ret < 0)
 		return WII_EINTERNAL;
 
-	list = memalign(32, titlecount * sizeof(u64) + 32);
+	list = aligned_alloc(32, titlecount * sizeof(u64));
 
 	ret = ES_GetTitles(list, titlecount);
 	if(ret < 0) {

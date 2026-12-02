@@ -2,7 +2,7 @@
 
 ipc.c -- Interprocess Communication with Starlet
 
-Copyright (C) 2008 - 2025
+Copyright (C) 2008 - 2026
 Michael Wiedenbauer (shagkur)
 Dave Murphy (WinterMute)
 Hector Martin (marcan)
@@ -340,7 +340,7 @@ static void __ipc_replyhandler(void)
 	ACR_WriteReg(48,0x40000000);
 
 	req = MEM_PHYSICAL_TO_K0(req);
-	DCInvalidateRange(req,32);
+	DCInvalidateRange(req,sizeof(struct _ipcreq));
 
 	if(req->magic==IPC_REQ_MAGIC) {
 #ifdef DEBUG_IPC

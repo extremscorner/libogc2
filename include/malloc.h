@@ -108,6 +108,11 @@ void  dlfree(void*);
 void* dlcalloc(size_t, size_t);
 
 /*
+  An alias for free.
+*/
+void  cfree(void*);
+
+/*
   realloc(void* p, size_t n)
   Returns a pointer to a chunk of size n that contains the same data
   as does chunk p up to the minimum of (n, p's size) bytes, or null
@@ -179,6 +184,11 @@ void* dlmemalign(size_t, size_t);
   returns ENOMEM if memory cannot be allocated.
 */
 int dlposix_memalign(void**, size_t, size_t);
+
+/*
+  aligned_alloc(size_t alignment, size_t n);
+*/
+void* aligned_alloc(size_t, size_t);
 
 /*
   valloc(size_t n);
@@ -580,6 +590,7 @@ void* mspace_reallocarray(mspace msp, void* mem, size_t n_elements,
 int mspace_reallocarr(mspace msp, void*, size_t n_elements, size_t elem_size);
 void* mspace_memalign(mspace msp, size_t alignment, size_t bytes);
 int mspace_posix_memalign(mspace msp, void**, size_t alignment, size_t bytes);
+void* mspace_aligned_alloc(mspace msp, size_t alignment, size_t bytes);
 void* mspace_valloc(mspace msp, size_t bytes);
 void* mspace_pvalloc(mspace msp, size_t bytes);
 void** mspace_independent_calloc(mspace msp, size_t n_elements,

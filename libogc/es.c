@@ -923,7 +923,7 @@ static int _ES_open_r (struct _reent *r, void *fileStruct, const char *path, int
 	{
 		u32 cnt = 0;
 		ES_GetNumTicketViews(file->titleID, &cnt);
-		tikview *views = (tikview *)memalign( 32, sizeof(tikview)*cnt );
+		tikview *views = (tikview *)aligned_alloc(32, sizeof(tikview)*cnt);
 		if(views == NULL)
 		{
 			return -1;
@@ -991,7 +991,7 @@ static int _ES_read_r (struct _reent *r, void *fd, char *ptr, size_t len) {
 	} else {
 		int chunk;
 		if(!file->iobuf) {
-			file->iobuf = memalign(32, ES_READ_BUF_SIZE);
+			file->iobuf = aligned_alloc(32, ES_READ_BUF_SIZE);
 			if(!file->iobuf) {
 				r->_errno = ENOMEM;
 				return -1;

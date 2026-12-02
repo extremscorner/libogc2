@@ -274,7 +274,7 @@ static s32 NetCreateHeap(void)
 
 static void *net_malloc(u32 size)
 {
-	return mspace_malloc(__net_heap, size);
+	return mspace_aligned_alloc(__net_heap, 32, size);
 }
 
 static void net_free(void *ptr)
@@ -588,7 +588,7 @@ s32 net_init_async(netcallback cb, void *usrdata) {
 		return -1;
 	}
 
-	data->buf = memalign(32, 0x20);
+	data->buf = aligned_alloc(32, 0x20);
 	if (!data->buf) {
 		free(data);
 		return -1;

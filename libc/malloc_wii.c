@@ -301,6 +301,14 @@ int __attribute__((weak)) mem##n##_posix_memalign(void **pp, size_t alignment, s
 		return ENOMEM; \
 } \
  \
+void *__attribute__((weak)) mem##n##_aligned_alloc(size_t alignment, size_t bytes) \
+{ \
+	if (mem##n##_mspace) \
+		return mspace_aligned_alloc(mem##n##_mspace, alignment, bytes); \
+	else \
+		return NULL; \
+} \
+ \
 void *__attribute__((weak)) mem##n##_valloc(size_t bytes) \
 { \
 	if (mem##n##_mspace) \

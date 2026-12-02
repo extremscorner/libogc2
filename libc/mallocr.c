@@ -44,11 +44,6 @@ void *_realloc_r(struct _reent *, void *oldmem, size_t bytes)
 	return realloc(oldmem, bytes);
 }
 
-void *aligned_alloc(size_t alignment, size_t bytes)
-{
-	return memalign(alignment, bytes);
-}
-
 void *_memalign_r(struct _reent *, size_t alignment, size_t bytes)
 {
 	return memalign(alignment, bytes);
