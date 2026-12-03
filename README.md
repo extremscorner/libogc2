@@ -58,6 +58,7 @@ It is largely API compatible with libogc 2.1.0 and earlier.
 - [libfat](https://github.com/extremscorner/libfat) - `libogc2-libfat`
 - [libntfs](https://github.com/extremscorner/libntfs) - `libogc2-libntfs`
 - [libwiisocket](https://github.com/extremscorner/libwiisocket) - `libogc2-libwiisocket`
+- [Newlib](https://github.com/extremscorner/newlib) - `devkitppc-newlib-git`
 - [OpenGX](https://github.com/extremscorner/opengx) - `libogc2-opengx`
 - [SDL](https://github.com/extremscorner/SDL) - `libogc2-sdl`, `libogc2-sdl2`
 - [wii-examples](https://github.com/extremscorner/wii-examples) - `libogc2-examples`
@@ -114,6 +115,9 @@ sudo (dkp-)pacman -S libogc2-cmake
 ```
 
 See [installed packages in container](https://libogc2.org/wiki/Installed-packages-in-container).
+
+Unless you intend to abandon your project, version pinning is strongly discouraged.
+You are expected to use the latest version at the time of release.
 
 ## Porting to libogc2
 
