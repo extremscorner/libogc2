@@ -54,6 +54,8 @@ size_t mem1_malloc_footprint_limit(void);
 size_t mem1_malloc_set_footprint_limit(size_t bytes);
 struct mallinfo mem1_mallinfo(void);
 void mem1_malloc_stats(void);
+int mem1_mallopt(int param_number, int value) __asm__("mspace_mallopt");
+size_t mem1_malloc_usable_size(const void *mem) __asm__("mspace_usable_size");
 
 void *mem2_malloc(size_t bytes);
 void mem2_free(void *mem);
@@ -79,6 +81,8 @@ size_t mem2_malloc_footprint_limit(void);
 size_t mem2_malloc_set_footprint_limit(size_t bytes);
 struct mallinfo mem2_mallinfo(void);
 void mem2_malloc_stats(void);
+int mem2_mallopt(int param_number, int value) __asm__("mspace_mallopt");
+size_t mem2_malloc_usable_size(const void *mem) __asm__("mspace_usable_size");
 
 #endif
 

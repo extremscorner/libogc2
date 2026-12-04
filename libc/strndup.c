@@ -28,6 +28,11 @@ distribution.
 #include <malloc.h>
 #include <string.h>
 
+char *_strndup_r(struct _reent *, const char *str, size_t n)
+{
+	return strndup(str, n);
+}
+
 char *strndup(const char *str, size_t n)
 {
 	size_t len = strnlen(str, n);

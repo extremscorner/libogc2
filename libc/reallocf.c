@@ -29,6 +29,11 @@ distribution.
 #include <stddef.h>
 #include <stdlib.h>
 
+void *_reallocf_r(struct _reent *, void *oldmem, size_t bytes)
+{
+	return reallocf(oldmem, bytes);
+}
+
 void *reallocf(void *oldmem, size_t bytes)
 {
 	void *mem = realloc(oldmem, bytes);
