@@ -505,7 +505,8 @@ s32 EXI_Sync(s32 nChn)
 #ifdef _EXI_DEBUG
 	printf("EXI_Sync(%d)\n",nChn);
 #endif
-	while(_exiReg[7+nChn][0]&0x0001);
+	// no +7, the channels are 0, 1 and 2; not 7, 8, 9
+	while(_exiReg[nChn][3]&0x0001);
 
 	_CPU_ISR_Disable(level);
 
