@@ -505,6 +505,7 @@ s32 EXI_Sync(s32 nChn)
 #ifdef _EXI_DEBUG
 	printf("EXI_Sync(%d)\n",nChn);
 #endif
+	// Intentional use of memory mirror to avoid Dolphin hanging. Dolphin 2503a and earlier will hang regardless.
 	while(_exiReg[7+nChn][0]&0x0001);
 
 	_CPU_ISR_Disable(level);
@@ -1014,7 +1015,7 @@ void __exi_init(void)
 	EXI_ProbeReset();
 }
 
-void __exi_irq_handler(u32 nIrq,frame_context *pCtx)
+static void __exi_irq_handler(u32 nIrq,frame_context *pCtx)
 {
 	u32 chan,dev;
 	EXICallback cb;
@@ -1033,7 +1034,7 @@ void __exi_irq_handler(u32 nIrq,frame_context *pCtx)
 	if(cb) cb(chan,dev);
 }
 
-void __tc_irq_handler(u32 nIrq,frame_context *pCtx)
+static void __tc_irq_handler(u32 nIrq,frame_context *pCtx)
 {
 	u32 len,val,chan,dev;
 	EXICallback cb;
@@ -1068,7 +1069,7 @@ void __tc_irq_handler(u32 nIrq,frame_context *pCtx)
 	}
 }
 
-void __ext_irq_handler(u32 nIrq,frame_context *pCtx)
+static void __ext_irq_handler(u32 nIrq,frame_context *pCtx)
 {
 	u32 chan,dev;
 	EXICallback cb;
