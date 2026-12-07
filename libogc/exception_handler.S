@@ -149,6 +149,8 @@ default_exceptionhandler:
 	stmw		r16,GPR16_OFFSET(sp)
 
 	addi		r3,sp,0x08
+	mfdsisr		r4
+	mfdar		r5
 	bl			c_default_exceptionhandler
 
 	lwz			r4,CR_OFFSET(sp)

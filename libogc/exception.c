@@ -258,7 +258,7 @@ static void waitForReload(void)
 }
 
 //just implement core for unrecoverable exceptions.
-void c_default_exceptionhandler(frame_context *pCtx)
+void c_default_exceptionhandler(frame_context *pCtx,u32 dsisr,u32 dar)
 {
 	void *framebuffer;
 	u16 xstart,ystart;
@@ -271,7 +271,10 @@ void c_default_exceptionhandler(frame_context *pCtx)
 	if(CON_Init(framebuffer,xstart,ystart,xres,yres,stride*VI_DISPLAY_PIX_SZ))
 		__reload();
 
-	kprintf("\n\n\n\tException (%s) occurred!", exception_name[pCtx->nExcept]);
+	kprintf("\n\n\n\tException (%s) occurred!",
+		(pCtx->nExcept==EX_DSI && (dsisr&DSISR_DABR)) ? "DABR" :
+		(pCtx->nExcept==EX_PRG && (pCtx->srr1&SRR1_PRG_TRAP)) ? "Trap" :
+		exception_name[pCtx->nExcept]);
 
 	kprintf("\n\tGPR00 %08X GPR08 %08X GPR16 %08X GPR24 %08X", pCtx->gpr[0], pCtx->gpr[8], pCtx->gpr[16], pCtx->gpr[24]);
 	kprintf("\n\tGPR01 %08X GPR09 %08X GPR17 %08X GPR25 %08X", pCtx->gpr[1], pCtx->gpr[9], pCtx->gpr[17], pCtx->gpr[25]);
@@ -282,7 +285,7 @@ void c_default_exceptionhandler(frame_context *pCtx)
 	kprintf("\n\tGPR06 %08X GPR14 %08X GPR22 %08X GPR30 %08X", pCtx->gpr[6], pCtx->gpr[14], pCtx->gpr[22], pCtx->gpr[30]);
 	kprintf("\n\tGPR07 %08X GPR15 %08X GPR23 %08X GPR31 %08X", pCtx->gpr[7], pCtx->gpr[15], pCtx->gpr[23], pCtx->gpr[31]);
 	kprintf("\n\tLR %08X SRR0 %08X SRR1 %08X MSR %08X", pCtx->lr, pCtx->srr0, pCtx->srr1, pCtx->msr);
-	kprintf("\n\tDAR %08X DSISR %08X", mfspr(19), mfspr(18));
+	kprintf("\n\tDAR %08X DSISR %08X", dar, dsisr);
 
 	_cpu_print_stack((void*)pCtx->srr0,(void*)pCtx->lr,(void*)pCtx->gpr[1]);
 

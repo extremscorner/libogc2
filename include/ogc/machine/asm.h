@@ -335,22 +335,41 @@
 #define ECID2		926
 #define ECID3		927
 
-#define MSR_LE					0x00000001
-#define MSR_RI					0x00000002
-#define MSR_PM					0x00000004
-#define MSR_DR					0x00000010
-#define MSR_IR					0x00000020
-#define MSR_IP					0x00000040
-#define MSR_FE1					0x00000100
-#define MSR_BE					0x00000200
-#define MSR_SE					0x00000400
-#define MSR_FE0					0x00000800
-#define MSR_ME					0x00001000
-#define MSR_FP					0x00002000
-#define MSR_PR					0x00004000
-#define MSR_EE					0x00008000
-#define MSR_ILE					0x00010000
 #define MSR_POW					0x00040000
+#define MSR_ILE					0x00010000
+#define MSR_EE					0x00008000
+#define MSR_PR					0x00004000
+#define MSR_FP					0x00002000
+#define MSR_ME					0x00001000
+#define MSR_FE0					0x00000800
+#define MSR_SE					0x00000400
+#define MSR_BE					0x00000200
+#define MSR_FE1					0x00000100
+#define MSR_IP					0x00000040
+#define MSR_IR					0x00000020
+#define MSR_DR					0x00000010
+#define MSR_PM					0x00000004
+#define MSR_RI					0x00000002
+#define MSR_LE					0x00000001
+
+#define DSISR_NOHPTE			0x40000000
+#define DSISR_ST				0x02000000
+#define DSISR_DABR				0x00400000
+#define DSISR_EAR				0x00100000
+
+#define SRR1_DMA				0x00200000
+#define SRR1_L2DP				0x00100000
+#define SRR1_MCPIN				0x00080000
+#define SRR1_TEA				0x00040000
+#define SRR1_DP					0x00020000
+#define SRR1_AP					0x00010000
+
+#define SRR1_ISI_NOHPTE			0x40000000
+
+#define SRR1_PRG_FPE			0x00100000
+#define SRR1_PRG_ILL			0x00080000
+#define SRR1_PRG_PRIV			0x00040000
+#define SRR1_PRG_TRAP			0x00020000
 
 #define THRM1_TIN				0x80000000
 #define THRM1_TIV				0x40000000
