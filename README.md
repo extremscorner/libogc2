@@ -4,7 +4,8 @@
 
 **libogc2** contains wide-ranging fixes and additions to most subsystems of libogc, provides hardware enablement for most new (and old) Nintendo GameCube accessories on the market or in prototype stage, and enables greater interoperability with [Swiss](https://libogc2.org/wiki/Interactions-with-Swiss).
 
-It is largely API compatible with libogc 2.1.0 and earlier.
+It is largely API compatible with libogc 2.1.0 and earlier.  
+If using an emulator, Dolphin 2512 is the minimum needed to avoid significant issues.
 
 ## Projects using libogc2
 
