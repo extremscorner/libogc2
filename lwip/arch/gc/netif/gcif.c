@@ -167,7 +167,7 @@
 #define BBA_INIT_RRP	BBA_INIT_BP
 
 #define BBA_TX_MAX_PACKET_SIZE	(1536)									/* 6 pages * 256 bytes */
-#define BBA_RX_MAX_PACKET_SIZE	(2048)									/* 8 pages * 256 bytes */
+#define BBA_RX_MAX_PACKET_SIZE	(2048-sizeof(struct bba_descr))			/* 8 pages * 256 bytes */
 
 #define BBA_NAPI_WEIGHT 16
 
@@ -320,7 +320,6 @@ static inline void bba_ins(u32 reg,void *val,u32 len)
 	bba_insnosel(reg,val,len);
 	bba_deselect();
 }
-
 
 static inline void bba_outs(u32 reg,void *val,u32 len)
 {
@@ -592,22 +591,22 @@ static err_t bba_start_rx(struct netif *dev,u32 budget)
 		bba_ins(rrp<<8,(void*)(&cur_descr),sizeof(struct bba_descr));
 		le32_to_cpus((u32*)((void*)(&cur_descr)));
 
-		size = (cur_descr.packet_len-4);
+		size = (cur_descr.packet_len-sizeof(struct bba_descr));
 		pkt_status = cur_descr.status;
-		if(size>(BBA_RX_MAX_PACKET_SIZE-4)) {
+		if(size<BBA_MINPKTSIZE || size>BBA_RX_MAX_PACKET_SIZE) {
 			LWIP_DEBUGF(NETIF_DEBUG|2,("bba_start_rx(size>BBA_RX_MAX_PACKET_SIZE)\n"));
+			bba_out12(BBA_RRP,(rrp=rwp));
 			continue;
 		}
 
 		if(pkt_status&(BBA_RX_STATUS_RERR|BBA_RX_STATUS_FAE)) {
 			LWIP_DEBUGF(NETIF_DEBUG|2,("bba_start_rx(pkt_status = 02x)\n",pkt_status));
+			bba_out12(BBA_RRP,(rrp=cur_descr.next_packet_ptr));
 			__bba_rx_err(pkt_status,priv);
-			rwp = bba_in12(BBA_RWP);
-			rrp = bba_in12(BBA_RRP);
 			continue;
 		}
 
-		pos = ((rrp<<8)+4);
+		pos = ((rrp<<8)+sizeof(struct bba_descr));
 		LWIP_DEBUGF(NETIF_DEBUG,("bba_start_rx(%04x,%d)\n",pos,size));
 
 		p = pbuf_alloc(PBUF_RAW,size,PBUF_POOL);
@@ -651,7 +650,7 @@ static inline void bba_interrupt(struct netif *dev)
 		bba_out8(BBA_IR,status);
 		if(status&BBA_IR_RBFI) {
 			bba_out8(BBA_IMR,(bba_in8(BBA_IMR)&~BBA_IMR_RBFIM));
-			priv->flag |= BBA_IMR_RBFIM;
+			priv->flag |= BBA_IR_RBFI;
 		}
 		if(status&(BBA_IR_RI|BBA_IR_RBFI)) {
 			bba_start_rx(dev,0x20);
@@ -829,11 +828,11 @@ static s32 bba_event_handler(s32 nChn,s32 nDev)
 		return 1;
 	}
 	if(status&0x10) {
-		u32 response,challange;
-		LWIP_DEBUGF(NETIF_DEBUG,("bba_event_handler(challange/response(%02x))\n",status));
+		u32 response,challenge;
+		LWIP_DEBUGF(NETIF_DEBUG,("bba_event_handler(challenge/response(%02x))\n",status));
 		bba_cmd_out8(0x05,priv->acstart);
-		bba_cmd_ins(0x08,&challange,sizeof(challange));
-		response = bba_calc_response(priv,challange);
+		bba_cmd_ins(0x08,&challenge,sizeof(challenge));
+		response = bba_calc_response(priv,challenge);
 		bba_cmd_outs(0x09,&response,sizeof(response));
 
 		bba_cmd_out8(0x03, 0x10);
@@ -842,7 +841,7 @@ static s32 bba_event_handler(s32 nChn,s32 nDev)
 		return 1;
 	}
 	if(status&0x08) {
-		LWIP_DEBUGF(NETIF_DEBUG,("bba_event_handler(challange/response status(%02x))\n",bba_cmd_in8(0x0b)));
+		LWIP_DEBUGF(NETIF_DEBUG,("bba_event_handler(challenge/response status(%02x))\n",bba_cmd_in8(0x0b)));
 		bba_cmd_out8(0x03, 0x08);
 		bba_cmd_out8(0x02, BBA_CMD_IRMASKNONE);
 		EXI_Unlock(EXI_CHANNEL_0);

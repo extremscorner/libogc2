@@ -916,14 +916,18 @@ static s32 ExiHandler(s32 chan, s32 dev)
 			rd += sizeof(rs);
 			rs -= sizeof(rs);
 
-			struct pbuf *p = pbuf_alloc(PBUF_RAW, rs, PBUF_POOL);
+			if (rs < 60 || rs > 1514) {
+				W6X00_ReadReg16(chan, W6X00_S0_RX_WR, &w6x00if->rxQueue);
+			} else {
+				struct pbuf *p = pbuf_alloc(PBUF_RAW, rs, PBUF_POOL);
 
-			for (struct pbuf *q = p; q; q = q->next) {
-				W6X00_ReadCmd(chan, W6X00_RXBUF_S(0, rd), q->payload, q->len);
-				rd += q->len;
+				for (struct pbuf *q = p; q; q = q->next) {
+					W6X00_ReadCmd(chan, W6X00_RXBUF_S(0, rd), q->payload, q->len);
+					rd += q->len;
+				}
+
+				if (p) w6x00_netif->input(p, w6x00_netif);
 			}
-
-			if (p) w6x00_netif->input(p, w6x00_netif);
 
 			W6X00_WriteReg16(chan, W6X00_S0_RX_RD, w6x00if->rxQueue);
 			W6X00_WriteReg(chan, W6X00_S0_CR, W6X00_Sn_CR_RECV);

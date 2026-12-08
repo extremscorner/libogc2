@@ -516,14 +516,18 @@ static s32 ExiHandler(s32 chan, s32 dev)
 			rd += sizeof(rs);
 			rs -= sizeof(rs);
 
-			struct pbuf *p = pbuf_alloc(PBUF_RAW, rs, PBUF_POOL);
+			if (rs < 60 || rs > 1514) {
+				W5500_ReadReg16(chan, W5500_S0_RX_WR, &w5500if->rxQueue);
+			} else {
+				struct pbuf *p = pbuf_alloc(PBUF_RAW, rs, PBUF_POOL);
 
-			for (struct pbuf *q = p; q; q = q->next) {
-				W5500_ReadCmd(chan, W5500_RXBUF_S(0, rd), q->payload, q->len);
-				rd += q->len;
+				for (struct pbuf *q = p; q; q = q->next) {
+					W5500_ReadCmd(chan, W5500_RXBUF_S(0, rd), q->payload, q->len);
+					rd += q->len;
+				}
+
+				if (p) w5500_netif->input(p, w5500_netif);
 			}
-
-			if (p) w5500_netif->input(p, w5500_netif);
 
 			W5500_WriteReg16(chan, W5500_S0_RX_RD, w5500if->rxQueue);
 			W5500_WriteReg(chan, W5500_S0_CR, W5500_Sn_CR_RECV);
