@@ -31,6 +31,7 @@ distribution.
 #include <ogc/lwp.h>
 #include <ogc/machine/asm.h>
 #include <ogc/machine/processor.h>
+#include <stdlib.h>
 #include <string.h>
 #include "lwip/debug.h"
 #include "lwip/err.h"
@@ -560,6 +561,7 @@ static void DbgHandler(u32 irq, frame_context *ctx)
 
 static bool W5500_Init(s32 chan, s32 dev, struct w5500if *w5500if)
 {
+	const char *env;
 	bool err = false;
 	u8 sr, versionr;
 	u16 unknownr;
@@ -576,6 +578,9 @@ static bool W5500_Init(s32 chan, s32 dev, struct w5500if *w5500if)
 	EXI_LockEx(chan, dev);
 	Dev[chan] = dev;
 	Freq[chan] = EXI_SPEEDMAX - 1;
+
+	if ((env = getenv("W5500_SPEED_MHZ")) != NULL)
+		Freq[chan] = (fls(atoi(env)) ? : EXI_SPEEDMAX) - 1;
 
 	while (!W5500_Reset(chan) ||
 		!W5500_ReadReg16(chan, W5500_UNKNOWNR, &unknownr) || unknownr != 0x7825 ||
