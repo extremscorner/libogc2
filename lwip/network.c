@@ -331,6 +331,7 @@ static struct netconn* netconn_new_with_proto_and_callback(enum netconn_type t,u
 	msg = memp_malloc(MEMP_API_MSG);
 	if(!msg) {
 		MQ_Close(conn->mbox);
+		LWP_SemDestroy(conn->sem);
 		memp_free(MEMP_NETCONN,conn);
 		return NULL;
 	}
@@ -344,6 +345,7 @@ static struct netconn* netconn_new_with_proto_and_callback(enum netconn_type t,u
 	
 	if(conn->err!=ERR_OK) {
 		MQ_Close(conn->mbox);
+		LWP_SemDestroy(conn->sem);
 		memp_free(MEMP_NETCONN,conn);
 		return NULL;
 	}
@@ -355,6 +357,7 @@ static err_t netconn_delete(struct netconn *conn)
 	u32 dummy;
 	struct api_msg *msg;
 	sys_mbox mbox;
+	sys_sem sem;
 	void *mem;
 
 	LWIP_DEBUGF(API_LIB_DEBUG, ("netconn_delete(%p)\n", conn));
@@ -393,11 +396,13 @@ static err_t netconn_delete(struct netconn *conn)
 		MQ_Close(mbox);
 	}
 
-	MQ_Close(conn->mbox);
+	mbox = conn->mbox;
 	conn->mbox = SYS_MBOX_NULL;
+	MQ_Close(mbox);
 
-	LWP_SemDestroy(conn->sem);
+	sem = conn->sem;
 	conn->sem = SYS_SEM_NULL;
+	LWP_SemDestroy(sem);
 	
 	memp_free(MEMP_NETCONN,conn);
 	return ERR_OK;
@@ -547,8 +552,7 @@ static struct netbuf* netconn_recv(struct netconn *conn)
 		
 		if(p==NULL) {
 			memp_free(MEMP_NETBUF,buf);
-			MQ_Close(conn->recvmbox);
-			conn->recvmbox = SYS_MBOX_NULL;
+			conn->err = ERR_CLSD;
 			return NULL;
 		}
 
@@ -1830,7 +1834,7 @@ s32 net_recvfrom(s32 s,void *mem,size_t len,u32 flags,struct sockaddr *from,sock
 		buf = netconn_recv(sock->conn);
 		if(!buf) {
 		    LWIP_DEBUGF(SOCKETS_DEBUG, ("net_recvfrom(%d): buf == NULL!\n", s));
-			return (sock->conn->type!=NETCONN_TCP)?-EWOULDBLOCK:0;
+			return -((sock->conn->type!=NETCONN_TCP)?EWOULDBLOCK:err_to_errno(sock->conn->err));
 		}
 	}
 	
