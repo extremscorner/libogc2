@@ -119,9 +119,13 @@ static __inline__ mutex_st* __lwp_mutex_open(mutex_t lock)
 	return (mutex_st*)__lwp_objmgr_get(&_lwp_mutex_objects,LWP_OBJMASKID(lock));
 }
 
-static __inline__ void __lwp_mutex_free(mutex_st *lock)
+static __inline__ void __lwp_mutex_close(mutex_st *lock)
 {
 	__lwp_objmgr_close(&_lwp_mutex_objects,&lock->object);
+}
+
+static __inline__ void __lwp_mutex_free(mutex_st *lock)
+{
 	__lwp_objmgr_free(&_lwp_mutex_objects,&lock->object);
 }
 
@@ -171,10 +175,11 @@ s32 LWP_MutexDestroy(mutex_t mutex)
 		__lwp_thread_dispatchenable();
 		return EBUSY;
 	}
-	__lwp_mutex_flush(&p->mutex,LWP_MUTEX_DELETED);
-	__lwp_thread_dispatchenable();
 
+	__lwp_mutex_close(p);
+	__lwp_mutex_flush(&p->mutex,LWP_MUTEX_DELETED);
 	__lwp_mutex_free(p);
+	__lwp_thread_dispatchenable();
 	return 0;
 }
 

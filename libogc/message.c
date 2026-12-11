@@ -27,7 +27,7 @@
 
 message.c -- Thread subsystem II
 
-Copyright (C) 2004 - 2025
+Copyright (C) 2004 - 2026
 Michael Wiedenbauer (shagkur)
 Dave Murphy (WinterMute)
 Extrems' Corner.org
@@ -88,9 +88,13 @@ static __inline__ mqbox_st* __lwp_mqbox_open(mqbox_t mbox)
 	return (mqbox_st*)__lwp_objmgr_get(&_lwp_mqbox_objects,LWP_OBJMASKID(mbox));
 }
 
-static __inline__ void __lwp_mqbox_free(mqbox_st *mqbox)
+static __inline__ void __lwp_mqbox_close(mqbox_st *mqbox)
 {
 	__lwp_objmgr_close(&_lwp_mqbox_objects,&mqbox->object);
+}
+
+static __inline__ void __lwp_mqbox_free(mqbox_st *mqbox)
+{
 	__lwp_objmgr_free(&_lwp_mqbox_objects,&mqbox->object);
 }
 
@@ -151,6 +155,7 @@ s32 MQ_Init(mqbox_t *mqbox,u32 count)
 
 	attr.mode = LWP_MQ_FIFO;
 	if(!__lwpmq_initialize(&ret->mqueue,&attr,count,sizeof(mqmsg_t))) {
+		__lwp_mqbox_close(ret);
 		__lwp_mqbox_free(ret);
 		__lwp_thread_dispatchenable();
 		return ENOSPC;
@@ -168,10 +173,10 @@ s32 MQ_Close(mqbox_t mqbox)
 	mbox = __lwp_mqbox_open(mqbox);
 	if(!mbox) return EINVAL;
 
+	__lwp_mqbox_close(mbox);
 	__lwpmq_close(&mbox->mqueue,LWP_MQ_STATUS_DELETED);
-	__lwp_thread_dispatchenable();
-
 	__lwp_mqbox_free(mbox);
+	__lwp_thread_dispatchenable();
 	return 0;
 }
 

@@ -27,7 +27,7 @@
 
 semaphore.c -- Thread subsystem IV
 
-Copyright (C) 2004 - 2025
+Copyright (C) 2004 - 2026
 Michael Wiedenbauer (shagkur)
 Dave Murphy (WinterMute)
 Extrems' Corner.org
@@ -88,9 +88,13 @@ static __inline__ sema_st* __lwp_sema_open(sem_t sem)
 	return (sema_st*)__lwp_objmgr_get(&_lwp_sema_objects,LWP_OBJMASKID(sem));
 }
 
-static __inline__ void __lwp_sema_free(sema_st *sema)
+static __inline__ void __lwp_sema_close(sema_st *sema)
 {
 	__lwp_objmgr_close(&_lwp_sema_objects,&sema->object);
+}
+
+static __inline__ void __lwp_sema_free(sema_st *sema)
+{
 	__lwp_objmgr_free(&_lwp_sema_objects,&sema->object);
 }
 
@@ -212,7 +216,6 @@ s32 LWP_SemGetValue(sem_t sem,u32 *value)
 
 	*value = __lwp_sema_getcount(&lwp_sem->sema);
 	__lwp_thread_dispatchenable();
-
 	return 0;
 }
 
@@ -223,9 +226,9 @@ s32 LWP_SemDestroy(sem_t sem)
 	lwp_sem = __lwp_sema_open(sem);
 	if(!lwp_sem) return EINVAL;
 
+	__lwp_sema_close(lwp_sem);
 	__lwp_sema_flush(&lwp_sem->sema,LWP_SEMA_DELETED);
-	__lwp_thread_dispatchenable();
-
 	__lwp_sema_free(lwp_sem);
+	__lwp_thread_dispatchenable();
 	return 0;
 }

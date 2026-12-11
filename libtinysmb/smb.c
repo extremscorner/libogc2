@@ -150,7 +150,7 @@
 #define SMB_CONNHANDLES_MAX			8
 #define SMB_FILEHANDLES_MAX			(32*SMB_CONNHANDLES_MAX)
 
-#define SMB_OBJTYPE_HANDLE			7
+#define SMB_OBJTYPE_HANDLE			8
 #define SMB_CHECK_HANDLE(hndl)		\
 {									\
 	if(((hndl)==SMB_HANDLE_NULL) || (LWP_OBJTYPE(hndl)!=SMB_OBJTYPE_HANDLE))	\

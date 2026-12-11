@@ -25,7 +25,7 @@
 
 /*-------------------------------------------------------------
 
-Copyright (C) 2004 - 2025
+Copyright (C) 2004 - 2026
 Michael Wiedenbauer (shagkur)
 Dave Murphy (WinterMute)
 Extrems' Corner.org
@@ -92,9 +92,13 @@ static __inline__ alarm_st* __lwp_syswd_open(syswd_t wd)
 	return (alarm_st*)__lwp_objmgr_get(&sys_alarm_objects,LWP_OBJMASKID(wd));
 }
 
-static __inline__ void __lwp_syswd_free(alarm_st *alarm)
+static __inline__ void __lwp_syswd_close(alarm_st *alarm)
 {
 	__lwp_objmgr_close(&sys_alarm_objects,&alarm->object);
+}
+
+static __inline__ void __lwp_syswd_free(alarm_st *alarm)
+{
 	__lwp_objmgr_free(&sys_alarm_objects,&alarm->object);
 }
 
@@ -197,6 +201,7 @@ s32 SYS_RemoveAlarm(syswd_t thealarm)
 	alarm->periodic = 0;
 	alarm->start_per = 0;
 
+	__lwp_syswd_close(alarm);
 	__lwp_wd_remove_ticks(&alarm->alarm);
 	__lwp_syswd_free(alarm);
 	__lwp_thread_dispatchenable();

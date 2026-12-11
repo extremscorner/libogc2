@@ -27,7 +27,7 @@
 
 cond.c -- Thread subsystem V
 
-Copyright (C) 2004 - 2025
+Copyright (C) 2004 - 2026
 Michael Wiedenbauer (shagkur)
 Dave Murphy (WinterMute)
 Extrems' Corner.org
@@ -89,9 +89,13 @@ static __inline__ cond_st* __lwp_cond_open(cond_t cond)
 	return (cond_st*)__lwp_objmgr_get(&_lwp_cond_objects,LWP_OBJMASKID(cond));
 }
 
-static __inline__ void __lwp_cond_free(cond_st *cond)
+static __inline__ void __lwp_cond_close(cond_st *cond)
 {
 	__lwp_objmgr_close(&_lwp_cond_objects,&cond->object);
+}
+
+static __inline__ void __lwp_cond_free(cond_st *cond)
+{
 	__lwp_objmgr_free(&_lwp_cond_objects,&cond->object);
 }
 
@@ -179,7 +183,6 @@ s32 LWP_CondInit(cond_t *cond)
 
 	*cond = (cond_t)(LWP_OBJMASKTYPE(LWP_OBJTYPE_COND)|LWP_OBJMASKID(ret->object.id));
 	__lwp_thread_dispatchenable();
-
 	return 0;
 }
 
@@ -222,8 +225,9 @@ s32 LWP_CondDestroy(cond_t cond)
 		__lwp_thread_dispatchenable();
 		return EBUSY;
 	}
-	__lwp_thread_dispatchenable();
 
+	__lwp_cond_close(ptr);
 	__lwp_cond_free(ptr);
+	__lwp_thread_dispatchenable();
 	return 0;
 }

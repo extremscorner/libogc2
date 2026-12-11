@@ -115,6 +115,26 @@ static __inline__ tqueue_st* __lwp_tqueue_open(lwpq_t tqueue)
 	return (tqueue_st*)__lwp_objmgr_get(&_lwp_tqueue_objects,LWP_OBJMASKID(tqueue));
 }
 
+static __inline__ void __lwp_cntrl_close(lwp_cntrl *thethread)
+{
+	__lwp_objmgr_close(&_lwp_thr_objects,&thethread->object);
+}
+
+static __inline__ void __lwp_tqueue_close(tqueue_st *tqueue)
+{
+	__lwp_objmgr_close(&_lwp_tqueue_objects,&tqueue->object);
+}
+
+static __inline__ void __lwp_cntrl_free(lwp_cntrl *thethread)
+{
+	__lwp_objmgr_free(&_lwp_thr_objects,&thethread->object);
+}
+
+static __inline__ void __lwp_tqueue_free(tqueue_st *tqueue)
+{
+	__lwp_objmgr_free(&_lwp_tqueue_objects,&tqueue->object);
+}
+
 static lwp_cntrl* __lwp_cntrl_allocate(void)
 {
 	lwp_cntrl *thethread;
@@ -141,18 +161,6 @@ static tqueue_st* __lwp_tqueue_allocate(void)
 	}
 	__lwp_thread_dispatchenable();
 	return NULL;
-}
-
-static __inline__ void __lwp_cntrl_free(lwp_cntrl *thethread)
-{
-	__lwp_objmgr_close(&_lwp_thr_objects,&thethread->object);
-	__lwp_objmgr_free(&_lwp_thr_objects,&thethread->object);
-}
-
-static __inline__ void __lwp_tqueue_free(tqueue_st *tq)
-{
-	__lwp_objmgr_close(&_lwp_tqueue_objects,&tq->object);
-	__lwp_objmgr_free(&_lwp_tqueue_objects,&tq->object);
 }
 
 static void* idle_func(void *arg)
@@ -237,6 +245,7 @@ s32 LWP_CreateThread(lwp_t *thethread,void* (*entry)(void *),void *arg,void *sta
 
 	status = __lwp_thread_init(lwp_thread,stackbase,stack_size,__lwp_priotocore(prio),TRUE,(prio>LWP_PRIO_HIGHEST)?LWP_CPU_BUDGET_ALGO_NONE:LWP_CPU_BUDGET_ALGO_TIMESLICE,0);
 	if(!status) {
+		__lwp_cntrl_close(lwp_thread);
 		__lwp_cntrl_free(lwp_thread);
 		__lwp_thread_dispatchenable();
 		return EAGAIN;
@@ -244,6 +253,7 @@ s32 LWP_CreateThread(lwp_t *thethread,void* (*entry)(void *),void *arg,void *sta
 	
 	status = __lwp_thread_start(lwp_thread,entry,arg);
 	if(!status) {
+		__lwp_cntrl_close(lwp_thread);
 		__lwp_cntrl_free(lwp_thread);
 		__lwp_thread_dispatchenable();
 		return EINVAL;
@@ -251,7 +261,6 @@ s32 LWP_CreateThread(lwp_t *thethread,void* (*entry)(void *),void *arg,void *sta
 
 	*thethread = (lwp_t)(LWP_OBJMASKTYPE(LWP_OBJTYPE_THREAD)|LWP_OBJMASKID(lwp_thread->object.id));
 	__lwp_thread_dispatchenable();
-
 	return 0;
 }
 
@@ -496,7 +505,6 @@ s32 LWP_DetachThread(lwp_t thethread)
 	lwp_thread->detach_state = LWP_DETACH_STATE_DETACHED;
 	__lwp_thread_clearstate(lwp_thread,LWP_STATES_WAITING_FOR_JOINATEXIT);
 	__lwp_thread_dispatchenable();
-
 	return 0;
 }
 
@@ -513,24 +521,23 @@ s32 LWP_InitQueue(lwpq_t *thequeue)
 
 	*thequeue = (lwpq_t)(LWP_OBJMASKTYPE(LWP_OBJTYPE_TQUEUE)|LWP_OBJMASKID(tq->object.id));
 	__lwp_thread_dispatchenable();
-
 	return 0;
 }
 
 s32 LWP_CloseQueue(lwpq_t thequeue)
 {
+	tqueue_st *tq;
 	lwp_cntrl *thethread;
-	tqueue_st *tq = (tqueue_st*)thequeue;
 
 	tq = __lwp_tqueue_open(thequeue);
 	if(!tq) return EINVAL;
 	
+	__lwp_tqueue_close(tq);
 	do {
 		thethread = __lwp_threadqueue_dequeue(&tq->tqueue);
 	} while(thethread);
-	__lwp_thread_dispatchenable();
-
 	__lwp_tqueue_free(tq);
+	__lwp_thread_dispatchenable();
 	return 0;
 }
 
@@ -609,6 +616,5 @@ s32 LWP_ThreadSignal(lwpq_t thequeue)
 
 	__lwp_threadqueue_dequeue(&tq->tqueue);
 	__lwp_thread_dispatchenable();
-
 	return 0;
 }
