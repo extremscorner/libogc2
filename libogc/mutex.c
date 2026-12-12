@@ -139,7 +139,7 @@ static mutex_st* __lwp_mutex_allocate(void)
 		__lwp_objmgr_open(&_lwp_mutex_objects,&lock->object);
 		return lock;
 	}
-	__lwp_thread_dispatchunnest();
+	__lwp_thread_dispatchenable();
 	return NULL;
 }
 
@@ -160,7 +160,7 @@ s32 LWP_MutexInit(mutex_t *mutex,bool use_recursive)
 	__lwp_mutex_initialize(&ret->mutex,&attr,LWP_MUTEX_UNLOCKED);
 
 	*mutex = (mutex_t)(LWP_OBJMASKTYPE(LWP_OBJTYPE_MUTEX)|LWP_OBJMASKID(ret->object.id));
-	__lwp_thread_dispatchunnest();
+	__lwp_thread_dispatchenable();
 	return 0;
 }
 
