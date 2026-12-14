@@ -5242,10 +5242,16 @@ void GX_AdjustForOverscan(const GXRModeObj *rmin,GXRModeObj *rmout,u16 hor,u16 v
 	if(rmin!=rmout) memcpy(rmout,rmin,sizeof(GXRModeObj));
 
 	rmout->fbWidth = rmin->fbWidth-(hor<<1);
-	rmout->efbHeight = rmin->efbHeight-((rmin->efbHeight*(ver<<1))/rmin->xfbHeight);
-	if((rmin->xfbMode&0x3)==VI_XFBMODE_SF && (rmin->viTVMode&0x3)==VI_INTERLACE) rmout->xfbHeight = rmin->xfbHeight-ver;
-	else if((rmin->xfbMode&0x3)!=VI_XFBMODE_SF && (rmin->viTVMode&0x3)!=VI_INTERLACE) rmout->xfbHeight = rmin->xfbHeight-(ver<<2);
-	else rmout->xfbHeight = rmin->xfbHeight-(ver<<1);
+	if((rmin->xfbMode&0x3)==VI_XFBMODE_SF && (rmin->viTVMode&0x3)==VI_INTERLACE) {
+		rmout->efbHeight = rmin->efbHeight-((rmin->efbHeight*ver)/rmin->xfbHeight);
+		rmout->xfbHeight = rmin->xfbHeight-ver;
+	} else if((rmin->xfbMode&0x3)!=VI_XFBMODE_SF && (rmin->viTVMode&0x3)!=VI_INTERLACE) {
+		rmout->efbHeight = rmin->efbHeight-((rmin->efbHeight*(ver<<2))/rmin->xfbHeight);
+		rmout->xfbHeight = rmin->xfbHeight-(ver<<2);
+	} else {
+		rmout->efbHeight = rmin->efbHeight-((rmin->efbHeight*(ver<<1))/rmin->xfbHeight);
+		rmout->xfbHeight = rmin->xfbHeight-(ver<<1);
+	}
 
 	rmout->viWidth = rmin->viWidth-(hor<<1);
 	if((rmin->viTVMode&0x3)==VI_NON_INTERLACE) rmout->viHeight = rmin->viHeight-(ver<<2);
