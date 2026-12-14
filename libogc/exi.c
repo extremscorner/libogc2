@@ -515,10 +515,8 @@ s32 EXI_Sync(s32 nChn)
 		if(exi->flags&EXI_FLAG_IMM) {
 			buf = exi->imm_buff;
 			len = exi->imm_len;
-			if(len>0) {
-				val = _exiReg[nChn][4];
-				__stswx(buf,len,val);
-			}
+			val = _exiReg[nChn][4];
+			__stswx(buf,len,val);
 		}
 		exi->flags &= ~(EXI_FLAG_DMA|EXI_FLAG_IMM);
 		ret = 1;
@@ -593,18 +591,19 @@ s32 EXI_Imm(s32 nChn,void *pData,u32 nLen,u32 nMode,EXICallback tc_cb)
 s32 __attribute__((flatten)) EXI_ImmEx(s32 nChn,void *pData,u32 nLen,u32 nMode)
 {
 	u8 *buf = pData;
-	u32 len;
+	u32 len = nLen;
 #ifdef _EXI_DEBUG
 	printf("EXI_ImmEx(%d,%p,%d,%d)\n",nChn,pData,nLen,nMode);
 #endif
-	while(nLen) {
-		len = nLen;
-		if(len>4) len = 4;
-
+	while(len/4) {
+		if(!EXI_Imm(nChn,buf,4,nMode,NULL)) return 0;
+		if(!EXI_Sync(nChn)) return 0;
+		len -= 4;
+		buf += 4;
+	}
+	if(len%4) {
 		if(!EXI_Imm(nChn,buf,len,nMode,NULL)) return 0;
 		if(!EXI_Sync(nChn)) return 0;
-		nLen -= len;
-		buf += len;
 	}
 	return 1;
 }
@@ -1057,10 +1056,8 @@ static void __tc_irq_handler(u32 nIrq,frame_context *pCtx)
 			if(exi->flags&EXI_FLAG_IMM) {
 				buf = exi->imm_buff;
 				len = exi->imm_len;
-				if(len>0) {
-					val = _exiReg[chan][4];
-					__stswx(buf,len,val);
-				}
+				val = _exiReg[chan][4];
+				__stswx(buf,len,val);
 			}
 			exi->flags &= ~(EXI_FLAG_DMA|EXI_FLAG_IMM);
 		}

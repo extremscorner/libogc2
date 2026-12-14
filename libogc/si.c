@@ -182,9 +182,9 @@ static u32 __si_completetransfer(void)
 	in = (u32*)sicntrl.in;
 	cnt = (sicntrl.in_bytes/4);
 	for(i=0;i<cnt;i++) in[i] = _siReg[32+i];
-	if(sicntrl.in_bytes&0x03) {
+	if(sicntrl.in_bytes%4) {
 		val = _siReg[32+cnt];
-		__stswx(in+cnt,(sicntrl.in_bytes&0x03),val);
+		__stswx(in+cnt,(sicntrl.in_bytes%4),val);
 	}
 #ifdef _SI_DEBUG
 	printf("__si_completetransfer(csr = %08x)\n",_siReg[13]);
@@ -228,8 +228,8 @@ static u32 __si_transfer(s32 chan,void *out,u32 out_len,void *in,u32 in_len,SICa
 #endif
 	cnt = (out_len/4);
 	for(i=0;i<cnt;i++) _siReg[32+i] = ((u32*)out)[i];
-	if(out_len&0x03) {
-		val = __lswx((u32*)out+cnt,(out_len&0x03));
+	if(out_len%4) {
+		val = __lswx((u32*)out+cnt,(out_len%4));
 		_siReg[32+cnt] = val;
 	}
 
