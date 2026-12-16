@@ -39,6 +39,7 @@
 #undef  LWIP_EVENT_API
 #define TCPIP_THREAD_PRIO               125
 #define SYS_LIGHTWEIGHT_PROT            1
+#define MEM_LIBC_MALLOC                 1
 
 /* ---------- Memory options ---------- */
 /* MEM_ALIGNMENT: should be set to the alignment of the CPU for which

@@ -35,6 +35,20 @@
 #include "lwip/opt.h"
 #include "lwip/arch.h"
 
+#if MEM_LIBC_MALLOC
+
+#include <malloc.h>
+
+typedef size_t mem_size_t;
+#define MEM_SIZE_F SZT_F
+
+/* aliases for C library malloc() */
+#define mem_init()
+#define mem_free(x) free(x)
+#define mem_malloc(x) malloc(x)
+#define mem_realloc(x, size) realloc_in_place(x, size)
+#else /* MEM_LIBC_MALLOC */
+
 #if MEM_SIZE > 64000l
 typedef u32_t mem_size_t;
 #define MEM_SIZE_F U32_F
@@ -43,19 +57,12 @@ typedef u16_t mem_size_t;
 #define MEM_SIZE_F U16_F
 #endif /* MEM_SIZE > 64000 */
 
-#if MEM_LIBC_MALLOC
-/* aliases for C library malloc() */
-#define mem_init()
-#define mem_free(x) free(x)
-#define mem_malloc(x) malloc(x)
-#define mem_realloc(x, size) realloc(x,size)
-#else
 /* lwIP alternative malloc */
 void mem_init(void);
 void *mem_malloc(mem_size_t size);
 void mem_free(void *mem);
 void *mem_realloc(void *mem, mem_size_t size);
-#endif
+#endif /* MEM_LIBC_MALLOC */
 
 #ifndef MEM_ALIGN_SIZE
 #define MEM_ALIGN_SIZE(size) (((size) + MEM_ALIGNMENT - 1) & ~(MEM_ALIGNMENT-1))
