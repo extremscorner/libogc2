@@ -298,7 +298,7 @@ nullreturn:
   return NULL;
 }
 
-static u8_t buf[MEM_ALIGN_SIZE(IP_FRAG_MAX_MTU)];
+static u8_t buf[MEM_ALIGNMENT - 1 + MEM_ALIGN_SIZE(IP_FRAG_MAX_MTU)];
 
 /**
  * Fragment an IP datagram if too large for the netif.

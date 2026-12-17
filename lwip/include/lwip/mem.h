@@ -45,7 +45,7 @@ typedef size_t mem_size_t;
 /* aliases for C library malloc() */
 #define mem_init()
 #define mem_free(x) free(x)
-#define mem_malloc(x) malloc(x)
+#define mem_malloc(x) memalign(MEM_ALIGNMENT, x)
 #define mem_realloc(x, size) realloc_in_place(x, size)
 #else /* MEM_LIBC_MALLOC */
 

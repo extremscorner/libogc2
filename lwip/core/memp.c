@@ -49,8 +49,6 @@ struct memp {
   struct memp *next;
 };
 
-#define MEMP_SIZE MEM_ALIGN_SIZE(sizeof(struct memp))
-
 static struct memp *memp_tab[MEMP_MAX];
 
 static const u16_t memp_sizes[MEMP_MAX] = {
@@ -84,7 +82,7 @@ static const u16_t memp_num[MEMP_MAX] = {
 };
 
 #define MEMP_TYPE_SIZE(qty, type) \
-  ((qty) * (MEMP_SIZE + MEM_ALIGN_SIZE(sizeof(type))))
+  ((qty) * MEM_ALIGN_SIZE(sizeof(type)))
 
 static u8_t memp_memory[MEM_ALIGNMENT - 1 + 
   MEMP_TYPE_SIZE(MEMP_NUM_PBUF, struct pbuf) +
@@ -146,7 +144,7 @@ memp_init(void)
     for (j = 0; j < memp_num[i]; ++j) {
       memp->next = memp_tab[i];
       memp_tab[i] = memp;
-      memp = (struct memp *)((u8_t *)memp + MEMP_SIZE + memp_sizes[i]);
+      memp = (struct memp *)((u8_t *)memp + memp_sizes[i]);
     }
   }
 
@@ -159,7 +157,6 @@ void *
 memp_malloc(memp_t type)
 {
   struct memp *memp;
-  void *mem;
 #if SYS_LIGHTWEIGHT_PROT
   SYS_ARCH_DECL_PROTECT(old_level);
 #endif
@@ -183,7 +180,6 @@ memp_malloc(memp_t type)
       lwip_stats.memp[type].max = lwip_stats.memp[type].used;
     }
 #endif /* MEMP_STATS */
-    mem = (u8_t *)memp + MEMP_SIZE;
     LWIP_ASSERT("memp_malloc: memp properly aligned",
                 ((mem_ptr_t)memp % MEM_ALIGNMENT) == 0);
   } else {
@@ -191,7 +187,6 @@ memp_malloc(memp_t type)
 #if MEMP_STATS
     ++lwip_stats.memp[type].err;
 #endif /* MEMP_STATS */
-    mem = NULL;
   }
 
 #if SYS_LIGHTWEIGHT_PROT
@@ -200,7 +195,7 @@ memp_malloc(memp_t type)
   LWP_SemPost(mutex);
 #endif /* SYS_LIGHTWEIGHT_PROT */  
 
-  return mem;
+  return (void *)memp;
 }
 
 void
@@ -215,7 +210,7 @@ memp_free(memp_t type, void *mem)
     return;
   }
 
-  memp = (struct memp *)((u8_t *)mem - MEMP_SIZE);
+  memp = (struct memp *)mem;
 
 #if SYS_LIGHTWEIGHT_PROT
   SYS_ARCH_PROTECT(old_level);
